@@ -156,11 +156,7 @@ PL(12,12,0xb02a55,0,.02,-30,-P/2);PL(12,12,0xf9dfe5,0,5,-30,P/2);
 skin(1,-24.152,-6,6,-1,[0],0,0xf9dfe5);skin(0,-5.848,-36,-24,1,[],0,0xf9dfe5);skin(0,5.848,-36,-24,-1,[],0,0xf9dfe5);skin(1,-35.848,-6,6,1,[0],0,0xf9dfe5);
 function ptex(a){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#fff3ea';g.fillRect(0,0,512,256);g.strokeStyle='#d9ae45';g.lineWidth=8;g.strokeRect(5,5,502,246);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#a8174a';g.font='bold 44px Georgia';g.fillText(a[0],256,70);g.fillStyle='#7a2340';g.font='italic 34px Georgia';g.fillText(a[1],256,140);if(a[2])g.fillText(a[2],256,196);return new THREE.CanvasTexture(c)}
 const MS=[["1 fevral 2021","Hikoyamiz boshlandi"],["1 fevral 2022","Birinchi yil","birga"],["1 fevral 2023","Ikkinchi yil","birga"],["1 fevral 2024","Uchinchi yil","birga"],["1 fevral 2025","To‘rtinchi yil","birga"],["1 fevral 2026","Beshinchi yil","birga"],["Bugun",DAYS+" kun birga",yy+" yil "+mm+" oy "+dd+" kun"],["Kelajak","Hikoyamiz davom etadi","..."]];
-const gd=0xd9ae45,hm=dm(0xe8607a);B(.05,.05,10.4,gd,-5.8,1.45,-30.2,GO);B(.05,.05,10.4,gd,5.8,1.45,-30.2,GO);B(4.5,.05,.05,gd,-3.75,1.45,-35.8,GO);B(4.5,.05,.05,gd,3.75,1.45,-35.8,GO);
-MS.forEach((a,i)=>{const s=1.4+i*3.89,[x,z,ry]=s<10?[-5.76,-25-s,P/2]:s<20?[(s<15?-3.6:3.6),-35.76,0]:[5.76,-35+(s-20),-P/2];
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.1),new THREE.MeshBasicMaterial({map:ptex(a)}));pl.position.set(x,2.4,z);pl.rotation.y=ry;S.add(pl);
-  const sp=M(new THREE.SphereGeometry(.13,12,10),gd,GO);sp.position.set(x,1.45,z);S.add(sp);deco(hg,hm,x,3.5,z,ry).scale.setScalar(1.4)});
-// ---- title (atrium south wall)
+const gd=0xd9ae45,hm=dm(0xe8607a);// ---- title (atrium south wall)
 const tc=document.createElement('canvas');tc.width=1024;tc.height=256;
 const tt=new THREE.CanvasTexture(tc);
 const tm=new THREE.Mesh(new THREE.PlaneGeometry(7,1.4),new THREE.MeshBasicMaterial({map:tt,transparent:true}));
@@ -230,7 +226,8 @@ function show(i,blob,save){
     if(save)c.toBlob(b=>put(i,b),'image/jpeg',.85);
     URL.revokeObjectURL(u)};
   im.src=u}
-const VB={},LD={};async function loadRoom(id){for(let j=0;j<10;j++){const i=id*10+j,b=await get(i);if(b)show(i,b,false);const v=await get('v'+i);if(v){VB[i]=v;F[i].v.visible=true}}}
+const VB={},LD={};async function loadRoom(id){for(let j=0;j<10;j++){try{const i=id*10+j,b=await get(i);if(b)show(i,b,false);const v=await get('v'+i);if(v){VB[i]=v;F[i].v.visible=true}}catch(e){}await new Promise(r=>setTimeout(r,20))}}
+let PQ=Promise.resolve();function queueRoom(k){if(LD[k])return;LD[k]=1;PQ=PQ.then(()=>loadRoom(k)).catch(()=>{})}
 let cur=0;const fi=document.getElementById('fi');
 fi.onchange=()=>{const f=fi.files[0];if(f)show(cur,f,true);fi.value=''};
 const ed=document.getElementById('ed'),ti=document.getElementById('ti');
@@ -441,8 +438,8 @@ let last=performance.now(),gyS=0;
   BAL.forEach((b,i)=>{b.position.y=b.userData.y+Math.sin(n/700+i)*.3;b.rotation.y+=dt});
   let rid=-1;RM.forEach(([x0,x1,z0,z1],k)=>{if(gp.x>x0&&gp.x<x1&&gp.z>z0&&gp.z<z1)rid=k});
   const key=(gp.z<-36&&Math.abs(gp.x)<6)?11:(gp.z<-24&&Math.abs(gp.x)<6&&gy<2.5)?10:rid<0?-1:(gy>2.5?5:0)+rid;
-  if(key!==lastR){lastR=key;document.getElementById('hud').textContent=key<0?'Markaziy zal':key==11?'Kinoteatr':key==10?'Vaqt chizig‘i':(key>4?2:1)+'-qavat · '+(key%5+1)+'-xona';
-    if(key>=0&&key<10&&!LD[key]){LD[key]=1;loadRoom(key)}}
+  if(key!==lastR){lastR=key;document.getElementById('hud').textContent=key<0?'Markaziy zal':key==11?'Kinoteatr':key==10?'Kinoteatr foyesi':(key>4?2:1)+'-qavat · '+(key%5+1)+'-xona';
+    {const base=gy>2.5?5:0,ks=key>=0&&key<10?[key]:(key==-1?[0,1,2,3,4].map(j=>base+j):[]);ks.forEach(queueRoom)}}
   tick2();ANIM(n,dt,gy);
   R.render(S,C)})(last);
 </script></body></html>
